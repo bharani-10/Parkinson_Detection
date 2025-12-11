@@ -1,0 +1,163 @@
+{% extends 'predictor/base.html' %}
+
+{% block content %}
+<div class="header">
+    <h1>📊 Analysis Results</h1>
+    <p>Voice pattern analysis complete</p>
+</div>
+
+<div class="content">
+    <!-- Patient Information -->
+    <div style="background: #e3f2fd; padding: 25px; border-radius: 15px; margin-bottom: 30px; border-left: 4px solid #2196f3;">
+        <h4 style="color: #1976d2; margin-bottom: 15px;">👤 Patient Information</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <div style="background: white; padding: 15px; border-radius: 10px;">
+                <strong style="color: #1976d2;">Name:</strong><br>
+                <span style="font-size: 1.1rem;">{{ result.patient_name }}</span>
+            </div>
+            <div style="background: white; padding: 15px; border-radius: 10px;">
+                <strong style="color: #1976d2;">Age:</strong><br>
+                <span style="font-size: 1.1rem;">{{ result.patient_age }} years</span>
+            </div>
+            <div style="background: white; padding: 15px; border-radius: 10px;">
+                <strong style="color: #1976d2;">Gender:</strong><br>
+                <span style="font-size: 1.1rem;">{{ result.patient_gender }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Voice Features -->
+    {% if result.features %}
+    <div style="background: #f8f9fa; padding: 25px; border-radius: 15px; margin-bottom: 30px;">
+        <h4 style="color: #333; margin-bottom: 15px;">🧬 Extracted Voice Features</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px;">
+            <div style="background: white; padding: 15px; border-radius: 10px; border-left: 4px solid #007bff;">
+                <strong>Spread1:</strong> {{ result.features.spread1|floatformat:6 }}
+                <br><small style="color: #666;">Frequency variation</small>
+            </div>
+            <div style="background: white; padding: 15px; border-radius: 10px; border-left: 4px solid #28a745;">
+                <strong>PPE:</strong> {{ result.features.ppe|floatformat:6 }}
+                <br><small style="color: #666;">Pitch entropy</small>
+            </div>
+            <div style="background: white; padding: 15px; border-radius: 10px; border-left: 4px solid #ffc107;">
+                <strong>Spread2:</strong> {{ result.features.spread2|floatformat:6 }}
+                <br><small style="color: #666;">Secondary variation</small>
+            </div>
+            <div style="background: white; padding: 15px; border-radius: 10px; border-left: 4px solid #dc3545;">
+                <strong>MDVP:Fo:</strong> {{ result.features.mdvp_fo|floatformat:2 }} Hz
+                <br><small style="color: #666;">Average frequency</small>
+            </div>
+            <div style="background: white; padding: 15px; border-radius: 10px; border-left: 4px solid #6f42c1;">
+                <strong>MDVP:Flo:</strong> {{ result.features.mdvp_flo|floatformat:2 }} Hz
+                <br><small style="color: #666;">Minimum frequency</small>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div style="text-align: center; margin-bottom: 40px;">
+        {% if result.prediction == 1 %}
+            <div style="background: linear-gradient(135deg, #ff6b6b, #ee5a52); color: white; padding: 30px; border-radius: 20px; margin-bottom: 30px;">
+                <div style="font-size: 4rem; margin-bottom: 15px;">⚠️</div>
+                <h2 style="margin-bottom: 10px;">Parkinson's Detected</h2>
+                <p style="opacity: 0.9;">Voice patterns suggest further medical evaluation</p>
+            </div>
+        {% else %}
+            <div style="background: linear-gradient(135deg, #51cf66, #40c057); color: white; padding: 30px; border-radius: 20px; margin-bottom: 30px;">
+                <div style="font-size: 4rem; margin-bottom: 15px;">✅</div>
+                <h2 style="margin-bottom: 10px;">Normal Patterns</h2>
+                <p style="opacity: 0.9;">Voice analysis shows healthy patterns</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 40px;">
+        <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; text-align: center;">
+            <div style="font-size: 2.5rem; color: #51cf66; margin-bottom: 15px;">💚</div>
+            <h3 style="color: #51cf66; margin-bottom: 10px;">Normal</h3>
+            <div style="font-size: 2.5rem; font-weight: 700; color: #51cf66;">{{ result.probability_healthy }}%</div>
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; text-align: center;">
+            <div style="font-size: 2.5rem; color: #ff6b6b; margin-bottom: 15px;">🔍</div>
+            <h3 style="color: #ff6b6b; margin-bottom: 10px;">Parkinson's</h3>
+            <div style="font-size: 2.5rem; font-weight: 700; color: #ff6b6b;">{{ result.probability_parkinsons }}%</div>
+        </div>
+    </div>
+    
+    <div style="margin-bottom: 40px;">
+        <h3 style="text-align: center; margin-bottom: 20px;">Probability Distribution</h3>
+        <div style="background: #e9ecef; height: 30px; border-radius: 15px; overflow: hidden; position: relative;">
+            <div style="background: linear-gradient(90deg, #51cf66, #40c057); height: 100%; width: {{ result.probability_healthy }}%; float: left; transition: all 1s ease;"></div>
+            <div style="background: linear-gradient(90deg, #ff6b6b, #ee5a52); height: 100%; width: {{ result.probability_parkinsons }}%; float: left; transition: all 1s ease;"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.9rem; color: #666;">
+            <span>Normal: {{ result.probability_healthy }}%</span>
+            <span>Parkinson's: {{ result.probability_parkinsons }}%</span>
+        </div>
+    </div>
+    
+    <!-- Final Diagnosis Section -->
+    <div style="background: {% if result.prediction == 1 %}#ffebee{% else %}#e8f5e8{% endif %}; padding: 30px; border-radius: 15px; margin-bottom: 30px; border: 3px solid {% if result.prediction == 1 %}#f44336{% else %}#4caf50{% endif %}; text-align: center;">
+        <h2 style="color: {% if result.prediction == 1 %}#d32f2f{% else %}#388e3c{% endif %}; margin-bottom: 20px; font-size: 2rem;">
+            🏥 FINAL DIAGNOSIS
+        </h2>
+        
+        {% if result.prediction == 1 %}
+            <div style="background: #f44336; color: white; padding: 25px; border-radius: 12px; margin-bottom: 20px;">
+                <h3 style="margin: 0; font-size: 1.8rem;">⚠️ PARKINSON'S DISEASE DETECTED</h3>
+                <p style="margin: 10px 0 0 0; font-size: 1.1rem; opacity: 0.9;">
+                    Voice analysis indicates {{ result.probability_parkinsons }}% probability of Parkinson's disease
+                </p>
+            </div>
+            <p style="color: #d32f2f; font-weight: 600; font-size: 1.1rem;">
+                <strong>Recommendation:</strong> Immediate consultation with a neurologist is advised for comprehensive evaluation and treatment planning.
+            </p>
+        {% else %}
+            <div style="background: #4caf50; color: white; padding: 25px; border-radius: 12px; margin-bottom: 20px;">
+                <h3 style="margin: 0; font-size: 1.8rem;">✅ NO PARKINSON'S DISEASE DETECTED</h3>
+                <p style="margin: 10px 0 0 0; font-size: 1.1rem; opacity: 0.9;">
+                    Voice analysis shows {{ result.probability_healthy }}% probability of normal voice patterns
+                </p>
+            </div>
+            <p style="color: #388e3c; font-weight: 600; font-size: 1.1rem;">
+                <strong>Recommendation:</strong> Continue regular health monitoring and maintain healthy lifestyle practices.
+            </p>
+        {% endif %}
+    </div>
+    
+    <div style="background: #e3f2fd; padding: 25px; border-radius: 15px; margin-bottom: 30px; border-left: 4px solid #2196f3;">
+        <h4 style="color: #1976d2; margin-bottom: 15px;">⚠️ Important Notice</h4>
+        <p style="color: #1565c0; margin: 0; line-height: 1.6;">
+            This analysis is for informational purposes only and should not replace professional medical advice. 
+            Please consult with a healthcare provider for proper diagnosis and treatment.
+        </p>
+    </div>
+    
+    <div style="text-align: center;">
+        <a href="{% url 'home' %}" class="submit-btn" style="display: inline-block; text-decoration: none; margin-right: 20px;">
+            🔄 New Analysis
+        </a>
+        <button onclick="window.print()" style="background: #6c757d; color: white; border: none; padding: 18px 40px; border-radius: 50px; font-size: 1.1rem; font-weight: 600; cursor: pointer;">
+            📄 Print Results
+        </button>
+    </div>
+</div>
+
+<style>
+@media (max-width: 768px) {
+    div[style*="grid-template-columns: 1fr 1fr"] {
+        display: block !important;
+    }
+    
+    div[style*="grid-template-columns: 1fr 1fr"] > div {
+        margin-bottom: 20px;
+    }
+}
+
+@media print {
+    body { background: white !important; }
+    .submit-btn, button { display: none !important; }
+}
+</style>
+{% endblock %}
